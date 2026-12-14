@@ -259,7 +259,7 @@ Output depth will follow the course requirements. We plan to output the top 100 
 
 Directly compared runs will use the same output depth. Reciprocal Rank will be interpreted with the corresponding cutoff.
 
-Products will have original IDs, unique entries per query and sequential ranks starting at 1. Scores will be non-increasing, with consistent tie handling; scores will not be artificially changed only to remove ties.
+Products will have original IDs, unique entries per query and sequential ranks starting at 1. Scores will be strictly decreasing within a query, because trec_eval sorts by score and breakts ties arbitrarily.
 
 Intermediate runs will have individual tags. Final tags are planned as:
 
@@ -274,7 +274,7 @@ Extended Qrels and Stella interleaving logs, planned for 11 and 18 January 2027,
 
 ## 8. Work plan and decision log
 
-We will work together on methodological decisions and interpretation. Responsibilities will be agreed as the project progresses and contributions will be recorded in the lab book. No namentliche allocation is fixed at this stage.
+We will work together on methodological decisions and interpretation. Responsibilities will be agreed as the project progresses and contributions will be recorded in the lab book. No individual allocation is fixed at this stage.
 
 | Phase | Planned dates | Output |
 | --- | --- | --- |
