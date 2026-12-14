@@ -26,6 +26,8 @@ These challenges make product search a good test case for this course: each one 
 
 The reported Recall@100 suggests limited coverage of judged relevant products within the first 100 results. We will investigate whether relevant products are missing from the candidate set or ranked too low. Re-ranking alone cannot recover products outside its candidate set.
 
+**Approach in brief.** System 1 strengthens lexical retrieval step by step: metadata enrichment, an improved analysis pipeline, field weighting, a comparison of retrieval models (BM25, LM Dirichlet) and controlled query expansion. System 2 adds semantic retrieval on top of the selected System 1: a dense bi-encoder, Reciprocal Rank Fusion of both result lists and cross-encoder re-ranking of the top 100. Comparing the two systems shows whether neural components are worth their cost.
+
 ### Objectives
 
 1. Investigate common search failures.
