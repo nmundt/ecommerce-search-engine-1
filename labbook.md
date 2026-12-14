@@ -22,6 +22,8 @@ Product search presents several information retrieval challenges:
 - **Sparse or noisy text:** titles may be short and descriptions may be empty or contain unrelated advertising (Tsagkias et al., 2020).
 - **Graded relevance:** products can be exact matches, substitutes, complements or irrelevant. The label depends on the query and relevance guidelines, not simply on whether one requirement is missing (Reddy et al., 2022).
 
+These challenges make product search a good test case for this course: each one maps to a building block discussed in class – the analysis pipeline (word forms, identifiers), the retrieval model (short documents), query expansion (vocabulary mismatch), document enrichment (sparse text) and re-ranking (graded relevance).
+
 The reported Recall@100 suggests limited coverage of judged relevant products within the first 100 results. We will investigate whether relevant products are missing from the candidate set or ranked too low. Re-ranking alone cannot recover products outside its candidate set.
 
 ### Objectives
@@ -79,6 +81,7 @@ How far can metadata, text analysis, retrieval model choice, field weighting and
 - **H2:** Light stemming improves matching between word forms.
 - **H3:** Title and attribute weighting reduces the influence of unrelated description text.
 - **H4:** Controlled expansion improves recall for affected queries while maintaining ranking quality.
+- **H5:** Product texts differ strongly in length, from short titles to long, advertising-heavy descriptions, so BM25's default length normalisation is unlikely to fit them well. We expect tuned BM25 (adjusted `b` and `k1`) or LM Dirichlet, whose smoothing handles sparse term statistics in short texts, to achieve a higher NDCG@100 than BM25 with default parameters (Robertson and Zaragoza, 2009; Zhai and Lafferty, 2004). Tested in E5.
 
 ### S1.1 Metadata
 
@@ -113,6 +116,7 @@ We will compare:
 The fields, analyzer and field weights will remain fixed during this comparison. DFR is an optional additional model (Amati and van Rijsbergen, 2002).
 
 The query construction must support the compared models. Elasticsearch's `combined_fields` supports only BM25 and requires the same search analyzer across its fields. It will therefore not be used for the LM Dirichlet or DFR comparisons.
+Instead, the model comparison will use a `multi_match` query, which works with every similarity.
 
 ### S1.5 Controlled query expansion
 
@@ -153,8 +157,8 @@ Do semantic retrieval and neural re-ranking add enough quality over System 1 to 
 
 ### Hypotheses
 
-- **H5:** Fusion improves coverage by combining complementary lexical and dense results.
-- **H6:** Re-ranking improves NDCG@100 and Reciprocal Rank within a fixed candidate set.
+- **H6:** Fusion improves coverage by combining complementary lexical and dense results.
+- **H7:** Re-ranking improves NDCG@100 and Reciprocal Rank within a fixed candidate set.
 
 ### S2.1 Dense retrieval
 
@@ -220,7 +224,7 @@ Endpoints, parameters and response formats will remain unchanged.
 - `create_run_file.py` will generate the required TREC-format files.
 - Existing response models in `models.py` will be respected.
 
-Configuration will use `ELASTICSEARCH_URL`, `INDEX_NAME` and `COLLECTION_PATH`. Additional dependencies will be documented. Models will be loaded once where practical.
+Configuration will use `ELASTICSEARCH_URL`, `INDEX_NAME` and `COLLECTION_PATH` plus an additional variable `CATALOGUE_PATH` for the product catalogue. Additional dependencies will be documented. Models will be loaded once where practical.
 
 The supplied tests will be run with `pytest test/`. The run-file tests should pass once `write_run_file` has been implemented. Retrieval quality will be evaluated separately.
 
@@ -259,7 +263,7 @@ Output depth will follow the course requirements. We plan to output the top 100 
 
 Directly compared runs will use the same output depth. Reciprocal Rank will be interpreted with the corresponding cutoff.
 
-Products will have original IDs, unique entries per query and sequential ranks starting at 1. Scores will be non-increasing, with consistent tie handling; scores will not be artificially changed only to remove ties.
+Products will have original IDs, unique entries per query and sequential ranks starting at 1. Scores will be strictly decreasing within a query, because trec_eval sorts by score and breaks ties arbitrarily.
 
 Intermediate runs will have individual tags. Final tags are planned as:
 
@@ -274,7 +278,7 @@ Extended Qrels and Stella interleaving logs, planned for 11 and 18 January 2027,
 
 ## 8. Work plan and decision log
 
-We will work together on methodological decisions and interpretation. Responsibilities will be agreed as the project progresses and contributions will be recorded in the lab book. No namentliche allocation is fixed at this stage.
+We will work together on methodological decisions and interpretation. Responsibilities will be agreed as the project progresses and contributions will be recorded in the lab book. No individual allocation is fixed at this stage.
 
 | Phase | Planned dates | Output |
 | --- | --- | --- |
@@ -312,6 +316,7 @@ Optional methods will be attempted after the main comparisons, where time and re
 - Nigam, P. et al. (2019). *Semantic product search.* KDD 2019. https://arxiv.org/abs/1907.00937
 - Nogueira, R. and Cho, K. (2019). *Passage re-ranking with BERT.* https://arxiv.org/abs/1901.04085
 - Reddy, C. K. et al. (2022). *Shopping Queries Dataset: A Large-Scale ESCI Benchmark for Improving Product Search.* https://arxiv.org/abs/2206.06588
+- Robertson, S. and Zaragoza, H. (2009). *The probabilistic relevance framework: BM25 and beyond.* Foundations and Trends in Information Retrieval, 3(4).
 - TREC Product Search. *Previous editions and task instructions.* https://trec-product-search.github.io/
 - Tsagkias, M. et al. (2020). *Challenges and research opportunities in eCommerce search and recommendations.* SIGIR Forum, 54(1). https://doi.org/10.1145/3451964.3451966
 - Wang, L. et al. (2022). *Text embeddings by weakly-supervised contrastive pretraining.* https://arxiv.org/abs/2212.03533
