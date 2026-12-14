@@ -61,7 +61,7 @@ In the corpus, we will check missing fields, duplicate IDs, text lengths, advert
 | F3 | Sparse or noisy product text | Empty or advertising-heavy descriptions | Metadata enrichment and title weighting |
 | F4 | Attribute requirements ignored | `nike running shoes red size 8` | Brand, colour and category fields with documented weighting |
 | F5 | Relevant products ranked too low | A less suitable product ranks above a closer match | Cross-encoder re-ranking |
-| F6 | Task-oriented queries | `birthday party essentials` | Dense retrieval; optional LLM reformulation |
+| F6 | Relevant products missed for task-oriented queries | `birthday party essentials` does not retrieve suitable party supplies | Dense retrieval; optional LLM reformulation |
 
 Lexical matching can struggle with vocabulary differences and word variants (Nigam et al., 2019). Task-oriented queries are also a focus of the TREC 2025 Product Search task. We will examine whether these problems occur in our query set.
 
